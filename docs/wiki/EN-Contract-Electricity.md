@@ -120,7 +120,7 @@ The sensor **Unit price** shows this average price and gets the icon `mdi:chart-
 
 Some suppliers (for example Tibber, Rabot or Octopus) take no instalment but bill exactly what you used every month. An instalment of 0 would then show the whole cost as a "balance due" every month. Turn on **No instalment (billed monthly by consumption)** instead:
 
-- The sensors **Instalment**, **Refund/balance due**, **Instalment (recommended)** and **Instalment adjustment** are left out, and the instalment warning stays quiet.
+- The sensors **Instalment**, **Instalment (contract term)**, **Refund/balance due**, **Instalment (recommended)** and **Instalment adjustment** are left out, and the instalment warning stays quiet.
 - New are **Cost (this month)** and **Monthly bill (forecast)**. Both need a consumption sensor.
   - Cost this month = consumption since the start of the month × price + base price pro rata until now.
   - Monthly bill = consumption projected to the whole month × price + full base price. There is no forecast in the first twelve hours of a month.

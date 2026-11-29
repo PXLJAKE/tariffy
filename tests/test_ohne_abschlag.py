@@ -134,7 +134,7 @@ async def test_entities(hass: HomeAssistant, setup_contract):
         if e.domain == "sensor"
     }
     assert {"kosten_monat", "prognose_monat", "kosten_bisher"} <= keys
-    assert not keys & {"abschlag", "prognose_real", "guthaben_bisher", "empfohlener_abschlag", "abschlag_anpassung_empfohlen"}
+    assert not keys & {"abschlag", "jahreskosten", "prognose_real", "guthaben_bisher", "empfohlener_abschlag", "abschlag_anpassung_empfohlen"}
 
     entity_id = registry.async_get_entity_id("sensor", "tariffy", f"{entry.entry_id}_prognose_monat")
     state = hass.states.get(entity_id)
