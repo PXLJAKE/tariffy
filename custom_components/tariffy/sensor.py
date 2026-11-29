@@ -208,6 +208,7 @@ SENSOREN: tuple[VertragSensorDescription, ...] = (
     VertragSensorDescription(
         key="jahreskosten",
         translation_key="jahreskosten",
+        mit_abschlag_only=True,
         icon="mdi:cash-multiple",
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda d: d.get("jahreskosten"),
