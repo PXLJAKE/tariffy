@@ -9,9 +9,8 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ### Hinzugefügt
 
+- **Strom: Preis aus der Kosten-Statistik des Anbieters.** Neues optionales Feld **Kosten-Statistik des Anbieters** (zum Beispiel `tibber:energy_totalcost_…`, die die offizielle Tibber-Integration speichert). Mit Verbrauchssensor teilt Tariffy die echten Stundenkosten durch den Verbrauch. So passen Arbeitspreis, Kosten bisher und die Monatswerte zur Rechnung, auch bei Viertelstundenpreisen und wenn der Preissensor gerade ausfällt. Das Attribut `arbeitspreis_abrechnung` zeigt den Preis. Geht mit und ohne Preissensor; bei weniger als 80 % Abdeckung bleibt der Preissensor oder der eingetragene Preis.
 - **Strom ohne Abschlag (monatliche Abrechnung nach Verbrauch).** Für Anbieter wie Tibber, Rabot oder Octopus, die jeden Monat genau den Verbrauch abbuchen. Neuer Schalter bei Stromverträgen: **Kein Abschlag (monatliche Abrechnung nach Verbrauch)**. Dann entfallen die Sensoren für Abschlag, Guthaben/Nachzahlung und Empfehlung (ein Abschlag von 0 zeigte jeden Monat die vollen Kosten als Nachzahlung), und es gibt zwei neue Sensoren: **Kosten (Dieser Monat)** und **Monatsrechnung (Prognose)**, mit der Rechnung als Attributen. Beim dynamischen Tarif nehmen sie den nach Verbrauch gewichteten Preis des laufenden Monats. Das Panel zeigt die Monatsrechnung statt der Prognose zum Vertragsende. Bestehende Verträge ändern sich nicht.
-
-### Geändert
 
 ## [1.33.2-beta.1] - 2026-11-29
 

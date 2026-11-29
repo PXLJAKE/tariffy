@@ -22,6 +22,7 @@ from .backup import BackupError, sanitize_contract
 from .const import (
     CONF_ABSCHLAG,
     CONF_OHNE_ABSCHLAG,
+    CONF_KOSTEN_STATISTIK,
     CONF_AUTARKIE_MANUELL,
     CONF_AUTARKIE_SENSOR,
     CONF_GESAMTVERBRAUCH_SENSOR,
@@ -566,6 +567,9 @@ def _energie_schema(d: dict[str, Any], features: dict | None = None) -> vol.Sche
                 CONF_ARBEITSPREIS, default=d.get(CONF_ARBEITSPREIS, 0.0)
             ): _preis(0.0001),
             **_dynamischer_tarif_fields(d),
+            _opt(CONF_KOSTEN_STATISTIK, d.get(CONF_KOSTEN_STATISTIK)): selector.StatisticSelector(
+                selector.StatisticSelectorConfig()
+            ),
             vol.Required(
                 CONF_GRUNDPREIS, default=d.get(CONF_GRUNDPREIS, 0.0)
             ): _preis(0.01),

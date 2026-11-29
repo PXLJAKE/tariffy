@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Electricity: price from the supplier's cost statistic.** New optional field **Supplier's cost statistic** (for example Tibber's `tibber:energy_totalcost_…`, which the official Tibber integration records). With a consumption sensor Tariffy divides the real hourly cost by the consumption, so the unit price, cost so far and the monthly figures match the bill, also with quarter-hour prices and while the price sensor is unavailable. The attribute `arbeitspreis_abrechnung` shows it. Works with or without a price sensor; with less than 80 % coverage the price sensor or the entered price stays.
 - **Electricity without an instalment (billed monthly by consumption).** For suppliers such as Tibber, Rabot or Octopus that bill exactly what you used every month. New switch on electricity contracts: **No instalment (billed monthly by consumption)**. Then the instalment, balance and recommendation sensors are left out (an instalment of 0 showed the whole cost as a balance due every month), and two new sensors appear: **Cost (this month)** and **Monthly bill (forecast)**, with the calculation as attributes. With a dynamic tariff they use the consumption-weighted price of the current month. The panel shows the monthly bill instead of the forecast at the contract end. Existing contracts are not changed.
 
 ## [1.33.2-beta.1] - 2026-11-29

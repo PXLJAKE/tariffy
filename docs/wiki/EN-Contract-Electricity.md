@@ -101,6 +101,16 @@ Tariffy then replaces the unit price with the **average of the price sensor sinc
 
 > **Good to know:** If your contract has a **consumption sensor**, the average is **weighted by your consumption**: every hour counts as much as you used in it, like the bill of a dynamic tariff (Σ consumption × price ÷ Σ consumption). Whoever shifts consumption into cheap hours therefore gets a lower price. Without consumption data (or with the dual tariff HT/NT) Tariffy uses the simple mean of the hourly values. If the price sensor has no mean in its statistics (for example a sensor with `state_class: total` or none), Tariffy uses the hourly state instead. Tariffy does not convert the sensor value; it has to deliver the price in the currency per kWh, like the markup.
 
+### Supplier's cost statistic (most accurate)
+
+Some integrations record what each hour **really cost**. The official Tibber integration keeps the statistic **"Home totalCost"** (`tibber:energy_totalcost_…`). Pick it in **Supplier's cost statistic (optional)**. Any statistic with a sum in your currency works, so other supplier integrations do too.
+
+Tariffy then divides the cost by your consumption from the consumption sensor: sum cost ÷ sum kWh, only over the hours the supplier has already reported (Tibber reports a few hours late). That is exactly the price on your bill, also with quarter-hour prices, and it keeps working while the price sensor is unavailable. No price sensor is needed for it, and the markup is not added (the cost already contains it). The attribute `arbeitspreis_abrechnung` shows this price.
+
+The price sensor can be a few percent below the real bill, most likely because Tibber bills per quarter hour while the price sensor only keeps the price at the end of each hour.
+
+Consumption in the statistics for less than 80 % of the cost hours? Then Tariffy falls back to the price sensor or the entered unit price as above.
+
 ## No instalment (billed monthly)
 
 Some suppliers (for example Tibber, Rabot or Octopus) take no instalment but bill exactly what you used every month. An instalment of 0 would then show the whole cost as a "balance due" every month. Turn on **No instalment (billed monthly by consumption)** instead:

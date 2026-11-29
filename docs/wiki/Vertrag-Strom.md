@@ -101,6 +101,16 @@ Tariffy ersetzt dann den Arbeitspreis durch den **Durchschnitt des Preissensors 
 
 > **Gut zu wissen:** Hat der Vertrag einen **Verbrauchssensor**, ist der Durchschnitt **nach Deinem Verbrauch gewichtet**: Jede Stunde zählt so viel, wie Du in ihr verbraucht hast, wie bei der Rechnung eines dynamischen Tarifs (Σ Verbrauch × Preis ÷ Σ Verbrauch). Wer Verbrauch in günstige Stunden legt, bekommt dadurch einen niedrigeren Preis. Ohne Verbrauchsdaten (oder beim Zweizählertarif HT/NT) nimmt Tariffy den einfachen Mittelwert der Stundenwerte. Hat der Preissensor in den Statistiken keinen Mittelwert (zum Beispiel mit `state_class: total` oder ohne), nimmt Tariffy stattdessen den Stundenwert. Tariffy rechnet den Sensorwert nicht um; er muss den Preis in der Währung je kWh liefern, wie der Aufschlag.
 
+### Kosten-Statistik des Anbieters (genauester Weg)
+
+Manche Integrationen speichern, was jede Stunde **wirklich gekostet** hat. Die offizielle Tibber-Integration legt dafür die Statistik **„Zuhause totalCost“** (`tibber:energy_totalcost_…`) an. Wähle sie im Feld **Kosten-Statistik des Anbieters (optional)**. Es geht jede Statistik mit einer Summe in Deiner Währung, also auch eine andere Anbieter-Integration.
+
+Tariffy teilt dann die Kosten durch Deinen Verbrauch aus dem Verbrauchssensor: Summe Kosten ÷ Summe kWh, nur über die Stunden, für die der Anbieter schon Kosten geliefert hat (Tibber liefert einige Stunden verspätet). Das ist genau der Preis Deiner Rechnung, auch bei Viertelstundenpreisen, und es klappt auch, wenn der Preissensor gerade ausfällt. Ein Preissensor ist dafür nicht nötig, der Aufschlag zählt nicht (er steckt in den Kosten schon drin). Das Attribut `arbeitspreis_abrechnung` zeigt diesen Preis.
+
+Der Preissensor kann einige Prozent unter der echten Rechnung liegen, vermutlich vor allem, weil Tibber viertelstündlich abrechnet und der Preissensor nur den Preis am Ende jeder Stunde speichert.
+
+Für weniger als 80 % der Kosten-Stunden ein Verbrauch in der Statistik? Dann nimmt Tariffy wie oben den Preissensor oder den eingetragenen Arbeitspreis.
+
 ## Ohne Abschlag (monatliche Abrechnung)
 
 Manche Anbieter (zum Beispiel Tibber, Rabot oder Octopus) verlangen keinen Abschlag, sondern buchen jeden Monat genau das ab, was Du verbraucht hast. Ein Abschlag von 0 würde dann jeden Monat die vollen Kosten als „Nachzahlung“ zeigen. Schalte deshalb **Kein Abschlag (monatliche Abrechnung nach Verbrauch)** ein:

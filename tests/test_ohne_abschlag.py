@@ -59,7 +59,7 @@ async def test_dynamic_price_of_the_month(setup_contract):
         latest=(1500.0, 1500.0),
         offset=(1400.0, 1400.0),
         average_price=0.28,
-        weighted_price=(0.24, 1.0),
+        price_stats=(0.28, 0.24),
     )
     tage = _tage_seit("2026-07-01")
     assert d["monat_details"]["preis_methode"] == "verbrauchsgewichtet"
@@ -70,7 +70,7 @@ async def test_dynamic_price_of_the_month(setup_contract):
 async def test_dynamic_price_falls_back_to_mean(setup_contract):
     data = {**STROM, "arbeitspreis_sensor": "sensor.spot"}
     _, d = await setup_contract(
-        data, latest=(1500.0, 1500.0), offset=(1400.0, 1400.0), average_price=0.28, weighted_price=(0.24, 0.3)
+        data, latest=(1500.0, 1500.0), offset=(1400.0, 1400.0), average_price=0.28, price_stats=(0.28, None)
     )
     assert d["monat_details"]["preis_methode"] == "mittelwert"
     assert d["monat_details"]["preis_monat"] == pytest.approx(0.28)

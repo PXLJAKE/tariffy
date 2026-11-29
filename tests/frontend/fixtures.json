@@ -1840,6 +1840,16 @@
             }
           },
           {
+            "name": "kosten_statistik",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "statistic": {
+                "multiple": false
+              }
+            }
+          },
+          {
             "default": 0.0,
             "name": "grundpreis",
             "required": true,
@@ -4246,6 +4256,16 @@
                 "min": 0.0,
                 "mode": "box",
                 "step": "any"
+              }
+            }
+          },
+          {
+            "name": "kosten_statistik",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "statistic": {
+                "multiple": false
               }
             }
           },
@@ -7223,6 +7243,16 @@
                 "min": 0.0,
                 "mode": "box",
                 "step": "any"
+              }
+            }
+          },
+          {
+            "name": "kosten_statistik",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "statistic": {
+                "multiple": false
               }
             }
           },

@@ -23,6 +23,8 @@ CONF_ABSCHLAG = "abschlag"
 # Rabot, Octopus). Dann gibt es weder Abschlag noch Guthaben/Nachzahlung, dafuer die Kosten
 # des laufenden Monats und eine Prognose der Monatsrechnung.
 CONF_OHNE_ABSCHLAG = "ohne_abschlag"
+# Kosten-Statistik des Anbieters (z. B. Tibber: tibber:energy_totalcost_...), Summe in Waehrung je Stunde
+CONF_KOSTEN_STATISTIK = "kosten_statistik"
 
 # Energie-spezifisch (Strom/Gas)
 CONF_JAHRESVERBRAUCH = "jahresverbrauch"
