@@ -7,6 +7,10 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- **Strom ohne Abschlag (monatliche Abrechnung nach Verbrauch).** Für Anbieter wie Tibber, Rabot oder Octopus, die jeden Monat genau den Verbrauch abbuchen. Neuer Schalter bei Stromverträgen: **Kein Abschlag (monatliche Abrechnung nach Verbrauch)**. Dann entfallen die Sensoren für Abschlag, Guthaben/Nachzahlung und Empfehlung (ein Abschlag von 0 zeigte jeden Monat die vollen Kosten als Nachzahlung), und es gibt zwei neue Sensoren: **Kosten (Dieser Monat)** und **Monatsrechnung (Prognose)**, mit der Rechnung als Attributen. Beim dynamischen Tarif nehmen sie den nach Verbrauch gewichteten Preis des laufenden Monats. Das Panel zeigt die Monatsrechnung statt der Prognose zum Vertragsende. Bestehende Verträge ändern sich nicht.
+
 ### Geändert
 
 - **Dynamischer Tarif: der Arbeitspreis wird jetzt nach Deinem Verbrauch gewichtet.** Mit Preissensor (Tibber, aWATTar, Nordpool, ...) und Verbrauchssensor zählt jede Stunde seit Vertragsbeginn mit dem Strom, den Du in ihr bezogen hast: Summe (kWh × Preis) ÷ Summe kWh, so wie ein dynamischer Tarif abgerechnet wird. Bisher zählte jede Stunde gleich, Verbrauch in günstigen Stunden (Akku, Auto, Wärmepumpe) war nicht zu sehen, und Kosten bisher, Prognose und empfohlener Abschlag lagen daneben. Ohne Verbrauchssensor, beim Zweizählertarif (HT/NT) oder wenn für weniger als 80 % der Stunden ein Verbrauch in der Statistik steht, bleibt der einfache Mittelwert. Neue Attribute am Sensor „Arbeitspreis": `arbeitspreis_methode` (`verbrauchsgewichtet`, `mittelwert`, `fest`), `arbeitspreis_mittel` (der einfache Mittelwert, zum Vergleich) und `arbeitspreis_abdeckung`. Verträge mit festem Preis ändern sich nicht.

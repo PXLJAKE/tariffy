@@ -12,6 +12,7 @@ This page explains all fields of an electricity contract (categories **Electrici
 - [Dual tariff HT/NT](#dual-tariff-htnt)
 - [Day and night tariff](#day-and-night-tariff)
 - [Dynamic tariff](#dynamic-tariff)
+- [No instalment (billed monthly)](#no-instalment-billed-monthly)
 - [Feed-in tariff](#feed-in-tariff)
 - [Tiered prices](#tiered-prices)
 - [Worked example](#worked-example)
@@ -41,6 +42,7 @@ The second form is called **Electricity details** ("Prices, usage and meter data
 | Dynamic tariff markup (€/kWh) | no | Fixed markup on the price of the price sensor. |
 | Base price (€/month) | yes | Fixed monthly charge regardless of consumption. |
 | Monthly instalment (€/month) | yes | Monthly advance payment to the provider. |
+| No instalment (billed monthly by consumption) | no | Category **Electricity** only. For suppliers that bill exactly what you used every month, see [No instalment](#no-instalment-billed-monthly). |
 | Estimated annual usage (kWh) | no | Estimate in kWh. It serves as input for the display with tiered prices and night rate and appears as an attribute of the sensor **Unit price**. Cost so far and forecast use the measured consumption, not this estimate. |
 | Consumption sensor (optional) | no | Sensor of your electricity meter; enables real consumption tracking. For the dual tariff this is the high-tariff register. |
 | Meter reading at contract start (optional) | no | Your exact meter reading on the contract start date, if you know it (for example from your bill). Takes priority over automatic detection. Helps if the statistics of the sensor do not reach back to the contract start. |
@@ -113,6 +115,19 @@ The sensor **Unit price** shows this average price and gets the icon `mdi:chart-
 | `arbeitspreis_abdeckung` | share of hours (0 to 1) that have consumption in the statistics |
 
 > **Good to know:** A dual-tariff (HT/NT) contract is not weighted by hour, the mean still applies there. Tariffy does not convert the sensor value; it has to deliver the price in the currency per kWh, like the markup. Tibber delivers the final price including grid fees and taxes, so the markup is 0.
+
+## No instalment (billed monthly)
+
+Some suppliers (for example Tibber, Rabot or Octopus) take no instalment but bill exactly what you used every month. An instalment of 0 would then show the whole cost as a "balance due" every month. Turn on **No instalment (billed monthly by consumption)** instead:
+
+- The sensors **Instalment**, **Refund/balance due**, **Instalment (recommended)** and **Instalment adjustment** are left out, and the instalment warning stays quiet.
+- New are **Cost (this month)** and **Monthly bill (forecast)**. Both need a consumption sensor.
+  - Cost this month = consumption since the start of the month × price + base price pro rata until now.
+  - Monthly bill = consumption projected to the whole month × price + full base price. There is no forecast in the first twelve hours of a month.
+  - The price is the unit price for a fixed tariff. For a [dynamic tariff](#dynamic-tariff) it is the average price **of this month**, weighted by consumption.
+  - If the contract starts or ends this month, only the days with a contract count.
+- The attributes of both sensors show the calculation: `verbrauch_monat`, `verbrauch_prognose`, `preis_monat`, `preis_methode`, `grundpreis_bisher`, `grundpreis_monat`, `tage_vergangen`, `tage_gesamt`.
+- **Cost (so far)** and the yearly cost stay as before.
 
 ## Feed-in tariff
 

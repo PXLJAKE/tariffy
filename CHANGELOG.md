@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Electricity without an instalment (billed monthly by consumption).** For suppliers such as Tibber, Rabot or Octopus that bill exactly what you used every month. New switch on electricity contracts: **No instalment (billed monthly by consumption)**. Then the instalment, balance and recommendation sensors are left out (an instalment of 0 showed the whole cost as a balance due every month), and two new sensors appear: **Cost (this month)** and **Monthly bill (forecast)**, with the calculation as attributes. With a dynamic tariff they use the consumption-weighted price of the current month. The panel shows the monthly bill instead of the forecast at the contract end. Existing contracts are not changed.
+
 ### Changed
 
 - **Dynamic tariff: the unit price is now weighted by your consumption.** With a price sensor (Tibber, aWATTar, Nordpool, ...) and a consumption sensor, every hour since the contract start counts with the energy you drew in it: sum (kWh × price) ÷ sum kWh, the way a dynamic tariff is billed. Before, every hour counted the same, so moving consumption into cheap hours (battery, car, heat pump) was not visible and cost so far, forecast and recommended instalment were off. Without a consumption sensor, for dual-tariff (HT/NT) contracts, or if consumption is in the statistics for less than 80 % of the hours, the simple mean stays. New attributes on "Unit price": `arbeitspreis_methode` (`verbrauchsgewichtet`, `mittelwert`, `fest`), `arbeitspreis_mittel` (the simple mean, for comparison) and `arbeitspreis_abdeckung`. Fixed-price contracts are not changed.
