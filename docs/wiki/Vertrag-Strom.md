@@ -110,11 +110,21 @@ Der Sensor **Arbeitspreis** zeigt diesen Durchschnittspreis und bekommt das Symb
 |---|---|
 | `arbeitspreis_aktuell` | aktueller Live-Preis plus Aufschlag |
 | `dynamischer_tarif` | ob ein Preissensor gesetzt ist |
-| `arbeitspreis_methode` | `verbrauchsgewichtet`, `mittelwert` oder `fest` (noch keine Statistik, der eingetragene Preis gilt) |
+| `arbeitspreis_methode` | `abrechnung` (Kosten-Statistik des Anbieters, siehe unten), `verbrauchsgewichtet`, `mittelwert` oder `fest` (noch keine Statistik, der eingetragene Preis gilt) |
 | `arbeitspreis_mittel` | einfacher Mittelwert der Stundenpreise plus Aufschlag, zum Vergleich |
 | `arbeitspreis_abdeckung` | Anteil der Stunden (0 bis 1), für die ein Verbrauch in der Statistik steht |
 
 > **Gut zu wissen:** Beim Zweizählertarif (HT/NT) wird nicht nach Stunden gewichtet, dort gilt weiter der Mittelwert. Tariffy rechnet den Sensorwert nicht um; er muss den Preis in der Währung je kWh liefern, wie der Aufschlag. Tibber liefert den Endpreis mit Netzentgelt und Steuern, der Aufschlag ist dann 0.
+
+### Kosten-Statistik des Anbieters (genauester Weg)
+
+Manche Integrationen speichern, was jede Stunde **wirklich gekostet** hat. Die offizielle Tibber-Integration legt dafür die Statistik **„Zuhause totalCost“** (`tibber:energy_totalcost_…`) an. Wähle sie im Feld **Kosten-Statistik des Anbieters (optional)**. Es geht jede Statistik mit einer Summe in Deiner Währung, also auch eine andere Anbieter-Integration.
+
+Tariffy teilt dann die Kosten durch Deinen Verbrauch aus dem Verbrauchssensor: Summe Kosten ÷ Summe kWh, nur über die Stunden, für die der Anbieter schon Kosten geliefert hat (Tibber liefert einige Stunden verspätet). Das ist genau der Preis Deiner Rechnung, auch bei Viertelstundenpreisen, und es klappt auch, wenn der Preissensor gerade ausfällt. Ein Preissensor ist dafür nicht nötig, der Aufschlag zählt nicht (er steckt in den Kosten schon drin). `arbeitspreis_methode` heißt dann `abrechnung`.
+
+Beispiel aus einer echten Tibber-Installation im November: Der Preissensor ergab verbrauchsgewichtet 48,5 ct/kWh, die Tibber-Kosten 51,5 ct/kWh. Die Differenz kommt vermutlich vor allem daher, dass Tibber viertelstündlich abrechnet und der Preissensor nur den Preis am Ende jeder Stunde speichert.
+
+Für weniger als 80 % der Kosten-Stunden ein Verbrauch in der Statistik? Dann nimmt Tariffy wie oben den Preissensor oder den eingetragenen Arbeitspreis.
 
 ## Ohne Abschlag (monatliche Abrechnung)
 

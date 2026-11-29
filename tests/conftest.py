@@ -61,6 +61,9 @@ class Contract:
     async def _weighted(self, *_args, **_kwargs):
         return self.values["weighted_price"]
 
+    async def _from_costs(self, *_args, **_kwargs):
+        return self.values["cost_price"]
+
     async def setup(
         self,
         data: dict[str, Any],
@@ -73,6 +76,7 @@ class Contract:
         offset_nt: tuple[float | None, float | None] = (None, None),
         average_price: float | None = None,
         weighted_price: tuple[float, float] | None = None,
+        cost_price: tuple[float, float] | None = None,
         sensor_states: dict[str, str] | None = None,
         extra: dict[str, tuple[tuple[float | None, float | None], tuple[float | None, float | None]]] | None = None,
     ):
@@ -84,6 +88,7 @@ class Contract:
             "offset_nt": offset_nt,
             "average_price": average_price,
             "weighted_price": weighted_price,
+            "cost_price": cost_price,
             "nt_id": data.get("verbrauch_sensor_nt"),
         }
         self.freezer.move_to(f"{today} 12:00:00")
@@ -114,6 +119,7 @@ def contract(hass: HomeAssistant, freezer):
         patch(f"{COORDINATOR}._get_historic_value", c._offset),
         patch(f"{COORDINATOR}._get_average_price", c._average),
         patch(f"{COORDINATOR}._get_weighted_price", c._weighted),
+        patch(f"{COORDINATOR}._get_price_from_costs", c._from_costs),
     ):
         yield c
 

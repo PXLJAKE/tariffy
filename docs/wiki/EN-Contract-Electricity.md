@@ -110,11 +110,21 @@ The sensor **Unit price** shows this average price and gets the icon `mdi:chart-
 |---|---|
 | `arbeitspreis_aktuell` | current live price plus markup |
 | `dynamischer_tarif` | whether a price sensor is set |
-| `arbeitspreis_methode` | `verbrauchsgewichtet` (weighted by consumption), `mittelwert` (simple mean) or `fest` (no statistics yet, the entered price applies) |
+| `arbeitspreis_methode` | `abrechnung` (supplier's cost statistic, see below), `verbrauchsgewichtet` (weighted by consumption), `mittelwert` (simple mean) or `fest` (no statistics yet, the entered price applies) |
 | `arbeitspreis_mittel` | simple mean of the hourly prices plus markup, for comparison |
 | `arbeitspreis_abdeckung` | share of hours (0 to 1) that have consumption in the statistics |
 
 > **Good to know:** A dual-tariff (HT/NT) contract is not weighted by hour, the mean still applies there. Tariffy does not convert the sensor value; it has to deliver the price in the currency per kWh, like the markup. Tibber delivers the final price including grid fees and taxes, so the markup is 0.
+
+### Supplier's cost statistic (most accurate)
+
+Some integrations record what each hour **really cost**. The official Tibber integration keeps the statistic **"Home totalCost"** (`tibber:energy_totalcost_…`). Pick it in **Supplier's cost statistic (optional)**. Any statistic with a sum in your currency works, so other supplier integrations do too.
+
+Tariffy then divides the cost by your consumption from the consumption sensor: sum cost ÷ sum kWh, only over the hours the supplier has already reported (Tibber reports a few hours late). That is exactly the price on your bill, also with quarter-hour prices, and it keeps working while the price sensor is unavailable. No price sensor is needed for it, and the markup is not added (the cost already contains it). `arbeitspreis_methode` is then `abrechnung`.
+
+Example from a real Tibber installation in November: the price sensor gave 48.5 ct/kWh weighted by consumption, Tibber's cost 51.5 ct/kWh. The gap most likely comes from Tibber billing per quarter hour while the price sensor only keeps the price at the end of each hour.
+
+Consumption in the statistics for less than 80 % of the cost hours? Then Tariffy falls back to the price sensor or the entered unit price as above.
 
 ## No instalment (billed monthly)
 

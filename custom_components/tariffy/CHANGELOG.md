@@ -33,6 +33,7 @@ Diese Version fasst alles zusammen, was in den Betas `1.33.0-beta.1` und `1.33.0
 
 ### Added
 
+- **Electricity: price from the supplier's cost statistic.** New optional field **Supplier's cost statistic** (for example Tibber's `tibber:energy_totalcost_…`, which the official Tibber integration records). With a consumption sensor Tariffy divides the real hourly cost by the consumption, so the unit price, cost so far and the monthly figures match the bill, also with quarter-hour prices and while the price sensor is unavailable. `arbeitspreis_methode` is then `abrechnung`. Works with or without a price sensor; with less than 80 % coverage the price sensor or the entered price stays.
 - **Neue Sparte „Hauskosten“** (gewünscht in #121) für die laufenden Kosten rund ums Haus ohne Zähler: Abfallgebühren, Straßenreinigung, Niederschlagswasser (Regenwassergebühr), Grundsteuer, Schornsteinfeger, Winterdienst und Ähnliches. Sie ist ein normaler **Pauschalvertrag** (Zahlweise, Betrag pro Zahlung, Beginn, Ende, Erinnerung, Einmalposten, Verlängern, Folgevertrag planen) mit einer zusätzlichen, freiwilligen **Art**: aus einer Liste wählen (Abfallgebühren, Straßenreinigung, Niederschlagswasser, Grundsteuer, Schornsteinfeger, Winterdienst, Hausmeister / Gebäudeservice) **oder frei eintippen**. Hauskosten **zählen in den Summen mit** (Abschläge pro Monat, Kosten bisher, Kostenaufteilung, Jahressummen) und haben im Panel eine eigene Gruppe **Hauskosten**; das Panel spricht dort von „Betrag“ statt „Abschlag“. Andere Verträge ändern sich nicht.
 
 ### Changed
