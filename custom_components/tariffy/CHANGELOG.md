@@ -7,6 +7,12 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- **Strom ohne Abschlag (monatliche Abrechnung nach Verbrauch).** Für Anbieter wie Tibber, Rabot oder Octopus, die jeden Monat genau den Verbrauch abbuchen. Neuer Schalter bei Stromverträgen: **Kein Abschlag (monatliche Abrechnung nach Verbrauch)**. Dann entfallen die Sensoren für Abschlag, Guthaben/Nachzahlung und Empfehlung (ein Abschlag von 0 zeigte jeden Monat die vollen Kosten als Nachzahlung), und es gibt zwei neue Sensoren: **Kosten (Dieser Monat)** und **Monatsrechnung (Prognose)**, mit der Rechnung als Attributen. Beim dynamischen Tarif nehmen sie den nach Verbrauch gewichteten Preis des laufenden Monats. Das Panel zeigt die Monatsrechnung statt der Prognose zum Vertragsende. Bestehende Verträge ändern sich nicht.
+
+### Geändert
+
 ## [1.33.2-beta.1] - 2026-11-29
 
 Erste Beta von 1.33.2. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.

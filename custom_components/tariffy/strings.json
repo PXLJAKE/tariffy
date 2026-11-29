@@ -72,6 +72,7 @@
           "arbeitspreis_aufschlag": "Dynamic tariff markup (€/kWh)",
           "grundpreis": "Base price (€/month)",
           "abschlag": "Monthly instalment (€/month)",
+          "ohne_abschlag": "No instalment (billed monthly by consumption)",
           "jahresverbrauch": "Estimated annual usage (kWh)",
           "verbrauch_sensor": "Consumption sensor (optional)",
           "verbrauch_start_wert": "Meter reading at contract start (optional)",
@@ -108,6 +109,7 @@
           "arbeitspreis_aufschlag": "Fixed markup added on top of the dynamic tariff sensor's price (e.g. the provider's ct/kWh margin)",
           "grundpreis": "Fixed monthly charge regardless of consumption",
           "abschlag": "Monthly advance payment to your provider",
+          "ohne_abschlag": "Turn on if your supplier bills exactly what you used every month, without a fixed instalment (for example Tibber, Rabot, Octopus). Tariffy then shows no instalment, credit or balance due, but the cost of the current month and a forecast of the monthly bill.",
           "jahresverbrauch": "Estimated annual consumption in kWh — used for cost forecasting",
           "verbrauch_sensor": "HA sensor tracking your electricity meter — enables real consumption tracking and billing forecast",
           "verbrauch_start_wert": "Manual override/fallback: enter the exact meter reading on the contract start date if you know it (e.g. from your bill). Takes priority over automatic detection — useful if Home Assistant's statistics history for the consumption sensor doesn't reach back that far (e.g. after renaming or recreating the sensor).",
@@ -131,6 +133,7 @@
           "arbeitspreis_aufschlag": "Dynamic tariff markup (€/kWh)",
           "grundpreis": "Base price (€/month)",
           "abschlag": "Monthly instalment (€/month)",
+          "ohne_abschlag": "No instalment (billed monthly by consumption)",
           "jahresverbrauch": "Estimated annual usage (kWh)",
           "verbrauch_sensor": "Consumption sensor (optional)",
           "verbrauch_start_wert": "Meter reading at contract start (optional)",
@@ -167,6 +170,7 @@
           "arbeitspreis_aufschlag": "Fixed markup added on top of the dynamic tariff sensor's price (e.g. the provider's ct/kWh margin)",
           "grundpreis": "Fixed monthly charge regardless of consumption",
           "abschlag": "Monthly advance payment to your provider",
+          "ohne_abschlag": "Turn on if your supplier bills exactly what you used every month, without a fixed instalment (for example Tibber, Rabot, Octopus). Tariffy then shows no instalment, credit or balance due, but the cost of the current month and a forecast of the monthly bill.",
           "jahresverbrauch": "Estimated annual consumption in kWh — used for cost forecasting",
           "verbrauch_sensor": "HA sensor tracking your electricity meter — enables real consumption tracking and billing forecast",
           "verbrauch_start_wert": "Manual override/fallback: enter the exact meter reading on the contract start date if you know it (e.g. from your bill). Takes priority over automatic detection — useful if Home Assistant's statistics history for the consumption sensor doesn't reach back that far (e.g. after renaming or recreating the sensor).",
@@ -886,6 +890,12 @@
       },
       "kosten_bisher": {
         "name": "Cost (so far)"
+      },
+      "kosten_monat": {
+        "name": "Cost (this month)"
+      },
+      "prognose_monat": {
+        "name": "Monthly bill (forecast)"
       },
       "guthaben_bisher": {
         "name": "Refund/balance due (so far)"

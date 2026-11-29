@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Electricity without an instalment (billed monthly by consumption).** For suppliers such as Tibber, Rabot or Octopus that bill exactly what you used every month. New switch on electricity contracts: **No instalment (billed monthly by consumption)**. Then the instalment, balance and recommendation sensors are left out (an instalment of 0 showed the whole cost as a balance due every month), and two new sensors appear: **Cost (this month)** and **Monthly bill (forecast)**, with the calculation as attributes. With a dynamic tariff they use the consumption-weighted price of the current month. The panel shows the monthly bill instead of the forecast at the contract end. Existing contracts are not changed.
+
 ## [1.33.2-beta.1] - 2026-11-29
 
 First beta of 1.33.2. Please report problems with the bug report form and mention this exact version.

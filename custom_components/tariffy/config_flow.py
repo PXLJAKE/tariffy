@@ -21,6 +21,7 @@ from . import autarkie as pv
 from .backup import BackupError, sanitize_contract
 from .const import (
     CONF_ABSCHLAG,
+    CONF_OHNE_ABSCHLAG,
     CONF_AUTARKIE_MANUELL,
     CONF_AUTARKIE_SENSOR,
     CONF_GESAMTVERBRAUCH_SENSOR,
@@ -571,6 +572,9 @@ def _energie_schema(d: dict[str, Any], features: dict | None = None) -> vol.Sche
             vol.Required(
                 CONF_ABSCHLAG, default=d.get(CONF_ABSCHLAG, 0.0)
             ): _preis(0.01),
+            vol.Optional(
+                CONF_OHNE_ABSCHLAG, default=bool(d.get(CONF_OHNE_ABSCHLAG, False))
+            ): selector.BooleanSelector(),
             _opt(CONF_JAHRESVERBRAUCH, d.get(CONF_JAHRESVERBRAUCH)): _verbrauch(),
             _opt(CONF_VERBRAUCH_SENSOR, d.get(CONF_VERBRAUCH_SENSOR)): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="sensor")

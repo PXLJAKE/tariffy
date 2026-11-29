@@ -12,6 +12,7 @@ Diese Seite erklärt alle Felder eines Stromvertrags (Sparte **Strom** und **Str
 - [Zweizählertarif HT/NT](#zweizählertarif-htnt)
 - [Tag-/Nachttarif](#tag-nachttarif)
 - [Dynamischer Tarif](#dynamischer-tarif)
+- [Ohne Abschlag (monatliche Abrechnung)](#ohne-abschlag-monatliche-abrechnung)
 - [Einspeisevergütung](#einspeisevergütung)
 - [Staffelpreise](#staffelpreise)
 - [Rechenbeispiel](#rechenbeispiel)
@@ -41,6 +42,7 @@ Das zweite Formular heißt **Strom-Details** („Preise, Verbrauch und Zählerda
 | Aufschlag dynamischer Tarif (€/kWh) | nein | Fester Aufschlag auf den Preis des Preissensors. |
 | Grundpreis (€/Monat) | ja | Monatlicher Festbetrag unabhängig vom Verbrauch. |
 | Monatlicher Abschlag (€/Monat) | ja | Monatliche Vorauszahlung an den Anbieter. |
+| Kein Abschlag (monatliche Abrechnung nach Verbrauch) | nein | Nur Sparte **Strom**. Für Anbieter, die jeden Monat genau den Verbrauch abbuchen, siehe [Ohne Abschlag](#ohne-abschlag-monatliche-abrechnung). |
 | Geschätzter Jahresverbrauch (kWh) | nein | Schätzung in kWh. Sie dient als Eingabe für die Anzeige bei Staffelpreisen und Nachttarif und erscheint als Attribut am Sensor **Arbeitspreis**. Kosten bisher und Prognose rechnen mit dem gemessenen Verbrauch, nicht mit dieser Schätzung. |
 | Verbrauchssensor (optional) | nein | Sensor Deines Stromzählers; ermöglicht die echte Verbrauchsmessung. Beim Zweizählertarif ist das das Hochtarif-Register. |
 | Zählerstand bei Vertragsbeginn (optional) | nein | Dein genauer Zählerstand am Vertragsbeginn, falls Du ihn kennst (zum Beispiel von der Abrechnung). Hat Vorrang vor der automatischen Erkennung. Hilft, wenn die Statistik des Sensors nicht bis zum Vertragsbeginn reicht. |
@@ -98,6 +100,19 @@ Bei einem dynamischen Tarif (Tibber, aWATTar, Nordpool und ähnliche) trägst Du
 Tariffy ersetzt dann den Arbeitspreis durch den **Durchschnitt des Preissensors seit Vertragsbeginn** (aus den Langzeitstatistiken, Werte je Stunde) **plus Aufschlag**. Liegt noch keine Statistik vor, bleibt der eingetragene Arbeitspreis. Der Sensor **Arbeitspreis** zeigt diesen Durchschnittspreis, bekommt das Symbol `mdi:chart-line` und hat diese Attribute: `arbeitspreis_aktuell` (aktueller Live-Preis plus Aufschlag), `dynamischer_tarif`, `arbeitspreis_mittelwert` (einfacher Mittelwert plus Aufschlag) und `arbeitspreis_gewichtet` (nach Verbrauch gewichteter Preis plus Aufschlag).
 
 > **Gut zu wissen:** Hat der Vertrag einen **Verbrauchssensor**, ist der Durchschnitt **nach Deinem Verbrauch gewichtet**: Jede Stunde zählt so viel, wie Du in ihr verbraucht hast, wie bei der Rechnung eines dynamischen Tarifs (Σ Verbrauch × Preis ÷ Σ Verbrauch). Wer Verbrauch in günstige Stunden legt, bekommt dadurch einen niedrigeren Preis. Ohne Verbrauchsdaten (oder beim Zweizählertarif HT/NT) nimmt Tariffy den einfachen Mittelwert der Stundenwerte. Hat der Preissensor in den Statistiken keinen Mittelwert (zum Beispiel mit `state_class: total` oder ohne), nimmt Tariffy stattdessen den Stundenwert. Tariffy rechnet den Sensorwert nicht um; er muss den Preis in der Währung je kWh liefern, wie der Aufschlag.
+
+## Ohne Abschlag (monatliche Abrechnung)
+
+Manche Anbieter (zum Beispiel Tibber, Rabot oder Octopus) verlangen keinen Abschlag, sondern buchen jeden Monat genau das ab, was Du verbraucht hast. Ein Abschlag von 0 würde dann jeden Monat die vollen Kosten als „Nachzahlung“ zeigen. Schalte deshalb **Kein Abschlag (monatliche Abrechnung nach Verbrauch)** ein:
+
+- Die Sensoren **Abschlag**, **Guthaben/Nachzahlung**, **Abschlag (empfohlen)** und **Abschlag-Anpassung** entfallen, die Abschlag-Warnung bleibt still.
+- Neu sind **Kosten (Dieser Monat)** und **Monatsrechnung (Prognose)**. Beide brauchen einen Verbrauchssensor.
+  - Kosten diesen Monat = Verbrauch seit Monatsbeginn × Preis + Grundpreis anteilig bis jetzt.
+  - Monatsrechnung = Verbrauch auf den ganzen Monat hochgerechnet × Preis + voller Grundpreis. In den ersten zwölf Stunden des Monats gibt es noch keine Prognose.
+  - Der Preis ist beim festen Tarif der Arbeitspreis. Beim [dynamischen Tarif](#dynamischer-tarif) ist es der Durchschnittspreis **dieses Monats**, nach Verbrauch gewichtet.
+  - Beginnt oder endet der Vertrag im laufenden Monat, zählen nur die Tage mit Vertrag.
+- Die Attribute beider Sensoren zeigen die Rechnung: `verbrauch_monat`, `verbrauch_prognose`, `preis_monat`, `preis_methode`, `grundpreis_bisher`, `grundpreis_monat`, `tage_vergangen`, `tage_gesamt`.
+- **Kosten (Bisher)** und die Jahreskosten bleiben wie bisher.
 
 ## Einspeisevergütung
 

@@ -19,6 +19,10 @@ CONF_ENDE = "ende"
 CONF_ARBEITSPREIS = "arbeitspreis"
 CONF_GRUNDPREIS = "grundpreis"
 CONF_ABSCHLAG = "abschlag"
+# Strom ohne Abschlag: der Anbieter bucht jeden Monat genau den Verbrauch ab (z. B. Tibber,
+# Rabot, Octopus). Dann gibt es weder Abschlag noch Guthaben/Nachzahlung, dafuer die Kosten
+# des laufenden Monats und eine Prognose der Monatsrechnung.
+CONF_OHNE_ABSCHLAG = "ohne_abschlag"
 
 # Energie-spezifisch (Strom/Gas)
 CONF_JAHRESVERBRAUCH = "jahresverbrauch"
