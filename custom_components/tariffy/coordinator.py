@@ -601,13 +601,19 @@ def _pick_verbrauch_delta(
 
 
 async def _get_average_price(
-    hass: HomeAssistant, entity_id: str, start: datetime, end: datetime
+    hass: HomeAssistant,
+    entity_id: str,
+    start: datetime,
+    end: datetime,
+    stand_als_ersatz: bool = False,
 ) -> float | None:
     """Liest den mittleren Sensorwert (z.B. Boersen-/Spotpreis eines
     dynamischen Stromtarifs) ueber den angegebenen Zeitraum aus den
     Long-Term Statistics ('mean'). Gibt None zurueck, wenn (noch) keine
     Statistik vorliegt — der Aufrufer faellt dann auf den manuell
-    eingegebenen Arbeitspreis zurueck."""
+    eingegebenen Arbeitspreis zurueck. Mit `stand_als_ersatz` zaehlt bei Sensoren
+    ohne Mittelwert (state_class total) der Stand am Ende jeder Stunde, siehe
+    _stundenpreis()."""
     try:
         from homeassistant.components.recorder import get_instance
         from homeassistant.components.recorder.statistics import statistics_during_period
@@ -619,12 +625,13 @@ async def _get_average_price(
                 statistic_ids={entity_id},
                 period="hour",
                 units={},
-                types={"mean"},
+                types={"mean", "state"} if stand_als_ersatz else {"mean"},
             )
         )
+        lesen = _stundenpreis if stand_als_ersatz else (lambda entry: entry.get("mean"))
         means = [
-            entry["mean"] for entry in stats.get(entity_id, [])
-            if entry.get("mean") is not None
+            wert for entry in stats.get(entity_id, [])
+            if (wert := lesen(entry)) is not None
         ]
         if means:
             return sum(means) / len(means)
@@ -652,21 +659,33 @@ def _entry_ts(entry: dict[str, Any]) -> float | None:
     return start.timestamp()
 
 
+def _stundenpreis(entry: dict[str, Any]) -> float | None:
+    """Preis einer Statistik-Stunde: der Mittelwert ('mean', Sensor mit state_class
+    measurement) oder, wenn es keinen gibt, der Stand am Ende der Stunde ('state').
+    Viele Preissensoren (z. B. von Tibber fuers Energie-Dashboard) haben state_class
+    total und damit keinen Mittelwert in der Statistik, nur den Stand."""
+    for key in ("mean", "state"):
+        if entry.get(key) is not None:
+            return float(entry[key])
+    return None
+
+
 def _gewichteter_preis(
     preise: list[dict[str, Any]], verbrauch: list[dict[str, Any]]
 ) -> tuple[float, float] | None:
     """Verbrauchsgewichteter Durchschnittspreis aus Stunden-Statistiken.
 
-    `preise` sind Eintraege mit 'mean' (Preissensor), `verbrauch` Eintraege mit 'change'
-    (Zaehler, bereits in kWh). Jede Stunde zaehlt mit dem Strom, der in ihr bezogen wurde:
+    `preise` sind Eintraege mit 'mean' oder 'state' (Preissensor, siehe _stundenpreis()),
+    `verbrauch` Eintraege mit 'change' (Zaehler, bereits in kWh). Jede Stunde zaehlt mit dem Strom, der in ihr bezogen wurde:
     Summe(kWh x Preis) / Summe(kWh) -- so wie ein dynamischer Tarif abgerechnet wird.
     Gibt (Preis, Abdeckung 0..1) zurueck oder None, wenn kein Verbrauch zuzuordnen ist.
     Negative Aenderungen (Zaehlertausch, Korrekturen) werden ignoriert."""
     preis_je_stunde: dict[float, float] = {}
     for entry in preise:
         ts = _entry_ts(entry)
-        if ts is not None and entry.get("mean") is not None:
-            preis_je_stunde[ts] = float(entry["mean"])
+        preis = _stundenpreis(entry)
+        if ts is not None and preis is not None:
+            preis_je_stunde[ts] = preis
     if not preis_je_stunde:
         return None
     kosten = menge = 0.0
@@ -710,7 +729,7 @@ async def _get_weighted_price(
                 statistic_ids={price_id, verbrauch_id},
                 period="hour",
                 units={},
-                types={"mean", "change"},
+                types={"mean", "state", "change"},
             )
         )
         faktor = await _einheit_faktor(hass, verbrauch_id)
@@ -1716,7 +1735,8 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 tz = dt_util.get_default_time_zone()
                 start_dt = datetime.combine(beginn, datetime.min.time()).replace(tzinfo=tz)
                 avg = await _get_average_price(
-                    self.hass, arbeitspreis_sensor, start_dt, dt_util.now()
+                    self.hass, arbeitspreis_sensor, start_dt, dt_util.now(),
+                    stand_als_ersatz=True,
                 )
                 if avg is not None:
                     arbeitspreis_mittel = round(avg + arbeitspreis_aufschlag, 6)

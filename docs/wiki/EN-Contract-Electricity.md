@@ -100,6 +100,7 @@ Tariffy then replaces the unit price with the **average price since contract sta
 - **With a consumption sensor** every hour counts with the energy you drew in it: sum (kWh × price) ÷ sum kWh. This is how your supplier bills you. If you charge the car at night for 20 ct and use little in the evening at 40 ct, your price is close to 20 ct, not 30 ct.
 - **Without a consumption sensor**, or if consumption is in the statistics for less than 80 % of the hours (for example because the meter was set up later), Tariffy uses the simple mean of the hourly prices.
 - If no statistics exist yet, the entered unit price stays.
+- Some price sensors keep no hourly mean, for example Tibber's price for the Energy dashboard (state_class `total`). Tariffy then uses the price at the end of each hour. This is a little less exact, but the differences mostly even out over many hours. If the sensor has no statistics at all (no state_class), Tariffy cannot build an average and uses the entered unit price.
 
 The sensor **Unit price** shows this average price and gets the icon `mdi:chart-line`. Its attributes show how the price came about:
 

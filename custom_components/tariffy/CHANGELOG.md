@@ -10,6 +10,7 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ### Geändert
 
 - **Dynamischer Tarif: der Arbeitspreis wird jetzt nach Deinem Verbrauch gewichtet.** Mit Preissensor (Tibber, aWATTar, Nordpool, ...) und Verbrauchssensor zählt jede Stunde seit Vertragsbeginn mit dem Strom, den Du in ihr bezogen hast: Summe (kWh × Preis) ÷ Summe kWh, so wie ein dynamischer Tarif abgerechnet wird. Bisher zählte jede Stunde gleich, Verbrauch in günstigen Stunden (Akku, Auto, Wärmepumpe) war nicht zu sehen, und Kosten bisher, Prognose und empfohlener Abschlag lagen daneben. Ohne Verbrauchssensor, beim Zweizählertarif (HT/NT) oder wenn für weniger als 80 % der Stunden ein Verbrauch in der Statistik steht, bleibt der einfache Mittelwert. Neue Attribute am Sensor „Arbeitspreis": `arbeitspreis_methode` (`verbrauchsgewichtet`, `mittelwert`, `fest`), `arbeitspreis_mittel` (der einfache Mittelwert, zum Vergleich) und `arbeitspreis_abdeckung`. Verträge mit festem Preis ändern sich nicht.
+- **Dynamischer Tarif: Preissensoren ohne Stunden-Mittelwert funktionieren jetzt.** Sensoren mit state_class `total` (zum Beispiel der Tibber-Preis fürs Energie-Dashboard) speichern keinen Mittelwert in der Statistik, deshalb rechnete Tariffy still mit dem eingetragenen festen Preis. Jetzt nimmt es stattdessen den Preis am Ende jeder Stunde.
 
 ## [1.33.1] - 2026-11-28
 

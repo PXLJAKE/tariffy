@@ -9,8 +9,10 @@ import pytest
 from homeassistant.core import HomeAssistant
 
 from custom_components.tariffy.coordinator import (
+    _get_average_price,
     _get_weighted_price,
     _gewichteter_preis,
+    _stundenpreis,
 )
 
 SENSOR = "sensor.zaehler"
@@ -75,6 +77,12 @@ class TestGewichteterPreis:
         )
         assert preis == pytest.approx(0.3)
 
+    def test_price_sensor_without_mean_uses_hourly_state(self):
+        # e.g. Tibber's price sensor for the Energy dashboard: state_class total, no mean
+        preise = [{"start": T0, "mean": None, "state": 0.20}, {"start": T0 + 3600, "state": 0.40}]
+        preis, _ = _gewichteter_preis(preise, _verbrauch(3.0, 1.0))
+        assert preis == pytest.approx((3 * 0.20 + 1 * 0.40) / 4)
+
     @pytest.mark.parametrize(
         ("preise", "verbrauch"),
         [
@@ -86,6 +94,53 @@ class TestGewichteterPreis:
     )
     def test_nothing_to_weigh(self, preise, verbrauch):
         assert _gewichteter_preis(preise, verbrauch) is None
+
+
+@pytest.mark.parametrize(
+    ("entry", "expected"),
+    [
+        ({"mean": 0.3, "state": 0.5}, 0.3),
+        ({"mean": None, "state": 0.5}, 0.5),
+        ({"state": 0}, 0.0),
+        ({}, None),
+    ],
+)
+def test_stundenpreis_prefers_mean(entry, expected):
+    assert _stundenpreis(entry) == expected
+
+
+def _fake_recorder(stats, calls=None):
+    def fake_stats(_hass, _start, _end, statistic_ids, period, units, types):
+        if calls is not None:
+            calls.append((statistic_ids, period, types))
+        return stats
+
+    instance = MagicMock()
+
+    async def run(job):
+        return job()
+
+    instance.async_add_executor_job = run
+    return (
+        patch("homeassistant.components.recorder.get_instance", return_value=instance),
+        patch("homeassistant.components.recorder.statistics.statistics_during_period", fake_stats),
+    )
+
+
+class TestGetAveragePrice:
+    START = datetime(2026, 7, 1, tzinfo=UTC)
+    END = datetime(2026, 7, 2, tzinfo=UTC)
+
+    async def test_state_fallback_only_when_asked(self, hass: HomeAssistant):
+        stats = {SPOT: [{"start": T0, "state": 0.20}, {"start": T0 + 3600, "state": 0.40}]}
+        calls = []
+        a, b = _fake_recorder(stats, calls)
+        with a, b:
+            ohne = await _get_average_price(hass, SPOT, self.START, self.END)
+            mit = await _get_average_price(hass, SPOT, self.START, self.END, stand_als_ersatz=True)
+        assert ohne is None
+        assert mit == pytest.approx(0.30)
+        assert [c[2] for c in calls] == [{"mean"}, {"mean", "state"}]
 
 
 class TestGetWeightedPrice:
@@ -116,7 +171,7 @@ class TestGetWeightedPrice:
             )
         assert result[0] == pytest.approx((3 * 0.20 + 1 * 0.40) / 4)
         assert result[1] == pytest.approx(1.0)
-        assert calls == [({SPOT, SENSOR}, "hour", {"mean", "change"})]
+        assert calls == [({SPOT, SENSOR}, "hour", {"mean", "state", "change"})]
 
     async def test_errors_return_none(self, hass: HomeAssistant):
         with patch(

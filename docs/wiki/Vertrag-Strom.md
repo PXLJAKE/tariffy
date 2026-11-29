@@ -100,6 +100,7 @@ Tariffy ersetzt dann den Arbeitspreis durch den **Durchschnittspreis seit Vertra
 - **Mit Verbrauchssensor** zählt jede Stunde mit dem Strom, den Du in ihr bezogen hast: Summe (kWh × Preis) ÷ Summe kWh. So rechnet auch Dein Anbieter ab. Lädst Du zum Beispiel das Auto nachts für 20 ct und brauchst abends nur wenig Strom für 40 ct, liegt Dein Preis nahe bei 20 ct und nicht bei 30 ct.
 - **Ohne Verbrauchssensor**, oder wenn für weniger als 80 % der Stunden ein Verbrauch in der Statistik steht (zum Beispiel weil der Zähler erst später eingerichtet wurde), nimmt Tariffy den einfachen Mittelwert der Stundenpreise.
 - Liegt noch keine Statistik vor, bleibt der eingetragene Arbeitspreis.
+- Manche Preissensoren speichern keinen Mittelwert je Stunde, zum Beispiel der Tibber-Preis fürs Energie-Dashboard (state_class `total`). Dann nimmt Tariffy den Preis am Ende jeder Stunde. Das ist etwas ungenauer, die Abweichungen gleichen sich über viele Stunden aber weitgehend aus. Hat der Sensor gar keine Statistik (keine state_class), kann Tariffy keinen Durchschnitt bilden und nimmt den eingetragenen Arbeitspreis.
 
 Der Sensor **Arbeitspreis** zeigt diesen Durchschnittspreis und bekommt das Symbol `mdi:chart-line`. Seine Attribute zeigen, wie der Preis entstanden ist:
 

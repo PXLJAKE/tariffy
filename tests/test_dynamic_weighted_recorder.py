@@ -66,3 +66,24 @@ async def test_real_recorder_statistics(hass: HomeAssistant):
     assert result is not None
     assert result[0] == pytest.approx((10 * 0.20 + 1 * 0.40 + 1 * 0.30) / 12)
     assert result[1] == pytest.approx(1.0)
+
+    # a price sensor with state_class total (Tibber for the Energy dashboard) has no mean,
+    # only the state at the end of each hour
+    tibber = "sensor.tibber_preis"
+    async_import_statistics(
+        hass,
+        {
+            "source": "recorder",
+            "statistic_id": tibber,
+            "unit_of_measurement": "EUR/kWh",
+            "has_sum": True,
+            "mean_type": StatisticMeanType.NONE,
+            "name": None,
+            "unit_class": None,
+        },
+        [{"start": h, "state": p, "sum": 0.0} for h, p in zip(hours, (0.30, 0.50, 0.40))],
+    )
+    await async_wait_recording_done(hass)
+    result = await _get_weighted_price(hass, tibber, SENSOR, start, start + timedelta(hours=3))
+    assert result is not None
+    assert result[0] == pytest.approx((10 * 0.30 + 1 * 0.50 + 1 * 0.40) / 12)
