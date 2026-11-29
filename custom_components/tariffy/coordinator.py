@@ -96,6 +96,7 @@ from .const import (
     CONF_ARBEITSPREIS_NACHT,
     CONF_ARBEITSPREIS_SENSOR,
     CONF_OHNE_ABSCHLAG,
+    CONF_KOSTEN_STATISTIK,
     CONF_ARBEITSPREIS_AUFSCHLAG,
     CONF_EINSPEISEVERGUETUNG,
     CONF_JAHRESVERBRAUCH_NACHT,
@@ -743,6 +744,79 @@ async def _get_weighted_price(
     except Exception as err:  # noqa: BLE001
         _LOGGER.warning(
             "Tariffy: gewichteter Preis für %s fehlgeschlagen: %s", price_id, err,
+        )
+    return None
+
+
+def _preis_aus_kosten(
+    kosten: list[dict[str, Any]], verbrauch: list[dict[str, Any]]
+) -> tuple[float, float] | None:
+    """Preis je kWh aus der Kosten-Statistik des Anbieters (z. B. Tibber: was jede Stunde
+    wirklich gekostet hat) und dem eigenen Zaehler: Summe(Kosten) / Summe(kWh), nur ueber
+    die Stunden, fuer die der Anbieter schon Kosten geliefert hat (Tibber liefert mit
+    einigen Stunden Verzoegerung). Das ist genau der Preis der Rechnung, auch bei
+    Viertelstundenpreisen. Gibt (Preis, Abdeckung 0..1) zurueck oder None.
+    Abdeckung = Anteil der Kosten-Stunden, fuer die auch der Zaehler einen Wert hat."""
+    kosten_je_stunde: dict[float, float] = {}
+    for entry in kosten:
+        ts = _entry_ts(entry)
+        change = entry.get("change")
+        if ts is not None and change is not None:
+            kosten_je_stunde[ts] = float(change)
+    if not kosten_je_stunde:
+        return None
+    summe_kosten = menge = 0.0
+    stunden = 0
+    for entry in verbrauch:
+        ts = _entry_ts(entry)
+        change = entry.get("change")
+        if ts is None or change is None or ts not in kosten_je_stunde:
+            continue
+        stunden += 1
+        kwh = float(change)
+        if kwh <= 0:
+            continue
+        summe_kosten += kosten_je_stunde[ts]
+        menge += kwh
+    if menge <= 0 or summe_kosten < 0:
+        return None
+    return summe_kosten / menge, stunden / len(kosten_je_stunde)
+
+
+async def _get_price_from_costs(
+    hass: HomeAssistant,
+    kosten_id: str,
+    verbrauch_id: str,
+    start: datetime,
+    end: datetime,
+) -> tuple[float, float] | None:
+    """Liest die Kosten-Statistik des Anbieters und den Zaehler stundenweise ('change')
+    und bildet daraus den echten Preis je kWh, siehe _preis_aus_kosten(). Gibt None
+    zurueck, wenn das nicht geht -- der Aufrufer nimmt dann Preissensor oder Vertragspreis."""
+    try:
+        from homeassistant.components.recorder import get_instance
+        from homeassistant.components.recorder.statistics import statistics_during_period
+
+        instance = get_instance(hass)
+        stats = await instance.async_add_executor_job(
+            lambda: statistics_during_period(
+                hass, start, end,
+                statistic_ids={kosten_id, verbrauch_id},
+                period="hour",
+                units={},
+                types={"change"},
+            )
+        )
+        faktor = await _einheit_faktor(hass, verbrauch_id)
+        verbrauch = [
+            {**entry, "change": entry["change"] * faktor}
+            for entry in stats.get(verbrauch_id, [])
+            if entry.get("change") is not None
+        ]
+        return _preis_aus_kosten(stats.get(kosten_id, []), verbrauch)
+    except Exception as err:  # noqa: BLE001
+        _LOGGER.warning(
+            "Tariffy: Preis aus Kosten-Statistik %s fehlgeschlagen: %s", kosten_id, err,
         )
     return None
 
@@ -1609,7 +1683,16 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         preis, methode = arbeitspreis, "vertrag"
         preis_sensor = data.get(CONF_ARBEITSPREIS_SENSOR)
-        if preis_sensor:
+        kosten_id = data.get(CONF_KOSTEN_STATISTIK)
+        aus_kosten = (
+            await _get_price_from_costs(self.hass, kosten_id, sensor_id, start_dt, jetzt)
+            if kosten_id
+            else None
+        )
+        if aus_kosten is not None and aus_kosten[1] >= GEWICHTET_MIN_ABDECKUNG:
+            # die Kosten des Anbieters enthalten seinen Aufschlag schon
+            preis, methode = aus_kosten[0], "abrechnung"
+        elif preis_sensor:
             gewichtet = await _get_weighted_price(self.hass, preis_sensor, sensor_id, start_dt, jetzt)
             if gewichtet is not None and gewichtet[1] >= GEWICHTET_MIN_ABDECKUNG:
                 preis, methode = gewichtet[0] + aufschlag, "verbrauchsgewichtet"
@@ -1861,6 +1944,21 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         if gewichtet[1] >= GEWICHTET_MIN_ABDECKUNG:
                             arbeitspreis = round(gewichtet[0] + arbeitspreis_aufschlag, 6)
                             arbeitspreis_methode = "verbrauchsgewichtet"
+
+        # Kosten-Statistik des Anbieters (z. B. Tibber): der echte Preis der Abrechnung schlaegt
+        # jeden Preissensor. Braucht den Zaehler, um die Kosten auf kWh umzulegen.
+        kosten_id = data.get(CONF_KOSTEN_STATISTIK)
+        verbrauch_id = data.get(CONF_VERBRAUCH_SENSOR)
+        if kosten_id and verbrauch_id and beginn is not None and data.get(CONF_SPARTE) == "electricity":
+            tz = dt_util.get_default_time_zone()
+            start_dt = datetime.combine(beginn, datetime.min.time()).replace(tzinfo=tz)
+            aus_kosten = await _get_price_from_costs(
+                self.hass, kosten_id, verbrauch_id, start_dt, dt_util.now()
+            )
+            if aus_kosten is not None and aus_kosten[1] >= GEWICHTET_MIN_ABDECKUNG:
+                arbeitspreis = round(aus_kosten[0], 6)
+                arbeitspreis_methode = "abrechnung"
+                arbeitspreis_abdeckung = round(aus_kosten[1], 3)
 
         grundpreis = _f(data.get(CONF_GRUNDPREIS))
         abschlag = _f(data.get(CONF_ABSCHLAG))
@@ -2403,6 +2501,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "arbeitspreis_methode": arbeitspreis_methode,
             "arbeitspreis_mittel": arbeitspreis_mittel,
             "arbeitspreis_abdeckung": arbeitspreis_abdeckung,
+            CONF_KOSTEN_STATISTIK: data.get(CONF_KOSTEN_STATISTIK),
             CONF_OHNE_ABSCHLAG: ohne_abschlag,
             "kosten_monat": monat.get("kosten"),
             "prognose_monat": monat.get("prognose"),
