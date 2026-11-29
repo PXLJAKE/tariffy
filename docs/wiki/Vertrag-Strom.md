@@ -120,7 +120,7 @@ Der Sensor **Arbeitspreis** zeigt diesen Durchschnittspreis und bekommt das Symb
 
 Manche Anbieter (zum Beispiel Tibber, Rabot oder Octopus) verlangen keinen Abschlag, sondern buchen jeden Monat genau das ab, was Du verbraucht hast. Ein Abschlag von 0 würde dann jeden Monat die vollen Kosten als „Nachzahlung“ zeigen. Schalte deshalb **Kein Abschlag (monatliche Abrechnung nach Verbrauch)** ein:
 
-- Die Sensoren **Abschlag**, **Guthaben/Nachzahlung**, **Abschlag (empfohlen)** und **Abschlag-Anpassung** entfallen, die Abschlag-Warnung bleibt still.
+- Die Sensoren **Abschlag**, **Abschlag (Vertragslaufzeit)**, **Guthaben/Nachzahlung**, **Abschlag (empfohlen)** und **Abschlag-Anpassung** entfallen, die Abschlag-Warnung bleibt still.
 - Neu sind **Kosten (Dieser Monat)** und **Monatsrechnung (Prognose)**. Beide brauchen einen Verbrauchssensor.
   - Kosten diesen Monat = Verbrauch seit Monatsbeginn × Preis + Grundpreis anteilig bis jetzt.
   - Monatsrechnung = Verbrauch auf den ganzen Monat hochgerechnet × Preis + voller Grundpreis. In den ersten zwölf Stunden des Monats gibt es noch keine Prognose.
