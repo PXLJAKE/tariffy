@@ -62,7 +62,7 @@ Balance today = paid so far − cost so far + one-off items of the running term
 
 - **Consumption so far** comes from the meter, see [Measuring-Consumption](EN-Measuring-Consumption). For **gas** it is converted to kWh with **calorific value × state number**, provided both are entered.
 - **Months passed** = days since the contract start ÷ 30.44.
-- The **unit price** is the fixed price. For a **dynamic tariff** (price sensor) it is the statistics mean of the price sensor since the contract start plus the markup, and the fixed price while there are no statistics yet. For a **dual-tariff meter** it is the average of both prices weighted by consumption. For **water** the combined price of fresh water and wastewater applies, with outdoor meters the weighted price.
+- The **unit price** is the fixed price. For a **dynamic tariff** (price sensor) it is the average price of the price sensor since the contract start plus the markup, weighted by the consumption of each hour when a consumption sensor is set, and the fixed price while there are no statistics yet. For a **dual-tariff meter** it is the average of both prices weighted by consumption. For **water** the combined price of fresh water and wastewater applies, with outdoor meters the weighted price.
 - **One-off items** (bonus, bill) only change the balance, not the cost so far. See [Payment-History-and-One-off-Items](EN-Payment-History-and-One-off-Items).
 - Without a unit price or without consumption there is neither cost nor balance.
 

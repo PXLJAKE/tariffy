@@ -95,9 +95,23 @@ With a dynamic tariff (Tibber, aWATTar, Nordpool and similar) you enter a price 
 2. In **Dynamic tariff markup (€/kWh)** enter your fixed markup (for example the margin of the provider).
 3. Leave the **Unit price** as a fallback value.
 
-Tariffy then replaces the unit price with the **average of the price sensor since contract start** (from the long-term statistics, hourly means) **plus the markup**. If no statistics exist yet, the entered unit price stays. The sensor **Unit price** shows this average price, gets the icon `mdi:chart-line` and has two attributes: `arbeitspreis_aktuell` (current live price plus markup) and `dynamischer_tarif`.
+Tariffy then replaces the unit price with the **average price since contract start** (from the long-term statistics, hourly values) **plus the markup**:
 
-> **Good to know:** The average is a simple mean of the hourly values, not weighted by your consumption. Tariffy does not convert the sensor value; it has to deliver the price in the currency per kWh, like the markup.
+- **With a consumption sensor** every hour counts with the energy you drew in it: sum (kWh × price) ÷ sum kWh. This is how your supplier bills you. If you charge the car at night for 20 ct and use little in the evening at 40 ct, your price is close to 20 ct, not 30 ct.
+- **Without a consumption sensor**, or if consumption is in the statistics for less than 80 % of the hours (for example because the meter was set up later), Tariffy uses the simple mean of the hourly prices.
+- If no statistics exist yet, the entered unit price stays.
+
+The sensor **Unit price** shows this average price and gets the icon `mdi:chart-line`. Its attributes show how the price came about:
+
+| Attribute | Meaning |
+|---|---|
+| `arbeitspreis_aktuell` | current live price plus markup |
+| `dynamischer_tarif` | whether a price sensor is set |
+| `arbeitspreis_methode` | `verbrauchsgewichtet` (weighted by consumption), `mittelwert` (simple mean) or `fest` (no statistics yet, the entered price applies) |
+| `arbeitspreis_mittel` | simple mean of the hourly prices plus markup, for comparison |
+| `arbeitspreis_abdeckung` | share of hours (0 to 1) that have consumption in the statistics |
+
+> **Good to know:** A dual-tariff (HT/NT) contract is not weighted by hour, the mean still applies there. Tariffy does not convert the sensor value; it has to deliver the price in the currency per kWh, like the markup. Tibber delivers the final price including grid fees and taxes, so the markup is 0.
 
 ## Feed-in tariff
 

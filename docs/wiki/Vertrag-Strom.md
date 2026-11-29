@@ -95,9 +95,23 @@ Bei einem dynamischen Tarif (Tibber, aWATTar, Nordpool und ähnliche) trägst Du
 2. Trage bei **Aufschlag dynamischer Tarif (€/kWh)** Deinen festen Aufschlag ein (zum Beispiel die Marge des Anbieters).
 3. Lass den **Arbeitspreis** als Ersatzwert stehen.
 
-Tariffy ersetzt dann den Arbeitspreis durch den **Durchschnitt des Preissensors seit Vertragsbeginn** (aus den Langzeitstatistiken, Mittelwerte je Stunde) **plus Aufschlag**. Liegt noch keine Statistik vor, bleibt der eingetragene Arbeitspreis. Der Sensor **Arbeitspreis** zeigt diesen Durchschnittspreis, bekommt das Symbol `mdi:chart-line` und hat zwei Attribute: `arbeitspreis_aktuell` (aktueller Live-Preis plus Aufschlag) und `dynamischer_tarif`.
+Tariffy ersetzt dann den Arbeitspreis durch den **Durchschnittspreis seit Vertragsbeginn** (aus den Langzeitstatistiken, Werte je Stunde) **plus Aufschlag**:
 
-> **Gut zu wissen:** Der Durchschnitt ist ein einfacher Mittelwert der Stundenwerte, nicht nach Deinem Verbrauch gewichtet. Tariffy rechnet den Sensorwert nicht um; er muss den Preis in der Währung je kWh liefern, wie der Aufschlag.
+- **Mit Verbrauchssensor** zählt jede Stunde mit dem Strom, den Du in ihr bezogen hast: Summe (kWh × Preis) ÷ Summe kWh. So rechnet auch Dein Anbieter ab. Lädst Du zum Beispiel das Auto nachts für 20 ct und brauchst abends nur wenig Strom für 40 ct, liegt Dein Preis nahe bei 20 ct und nicht bei 30 ct.
+- **Ohne Verbrauchssensor**, oder wenn für weniger als 80 % der Stunden ein Verbrauch in der Statistik steht (zum Beispiel weil der Zähler erst später eingerichtet wurde), nimmt Tariffy den einfachen Mittelwert der Stundenpreise.
+- Liegt noch keine Statistik vor, bleibt der eingetragene Arbeitspreis.
+
+Der Sensor **Arbeitspreis** zeigt diesen Durchschnittspreis und bekommt das Symbol `mdi:chart-line`. Seine Attribute zeigen, wie der Preis entstanden ist:
+
+| Attribut | Bedeutung |
+|---|---|
+| `arbeitspreis_aktuell` | aktueller Live-Preis plus Aufschlag |
+| `dynamischer_tarif` | ob ein Preissensor gesetzt ist |
+| `arbeitspreis_methode` | `verbrauchsgewichtet`, `mittelwert` oder `fest` (noch keine Statistik, der eingetragene Preis gilt) |
+| `arbeitspreis_mittel` | einfacher Mittelwert der Stundenpreise plus Aufschlag, zum Vergleich |
+| `arbeitspreis_abdeckung` | Anteil der Stunden (0 bis 1), für die ein Verbrauch in der Statistik steht |
+
+> **Gut zu wissen:** Beim Zweizählertarif (HT/NT) wird nicht nach Stunden gewichtet, dort gilt weiter der Mittelwert. Tariffy rechnet den Sensorwert nicht um; er muss den Preis in der Währung je kWh liefern, wie der Aufschlag. Tibber liefert den Endpreis mit Netzentgelt und Steuern, der Aufschlag ist dann 0.
 
 ## Einspeisevergütung
 

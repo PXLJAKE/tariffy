@@ -62,7 +62,7 @@ Zusätzlich zu den Sensoren für alle Verträge:
 
 | Name | Schlüssel | Einheit | Bedeutung | Attribute |
 |---|---|---|---|---|
-| Arbeitspreis | `arbeitspreis` | Währung/kWh | Preis je kWh. Bei dynamischem Tarif der Statistik-Mittelwert des Preissensors seit Vertragsbeginn plus Aufschlag | `anbieter`, `tarif`, `kundennummer`, `sparte`, `jahresverbrauch`, `marktlokation`, `oekostrom`, `bonus`, `preisgarantie_bis`, `dynamischer_tarif` (ob ein Preissensor gesetzt ist), `arbeitspreis_aktuell` (aktueller Preis des Preissensors plus Aufschlag) |
+| Arbeitspreis | `arbeitspreis` | Währung/kWh | Preis je kWh. Bei dynamischem Tarif der Durchschnittspreis seit Vertragsbeginn plus Aufschlag, mit Verbrauchssensor nach Verbrauch je Stunde gewichtet | `anbieter`, `tarif`, `kundennummer`, `sparte`, `jahresverbrauch`, `marktlokation`, `oekostrom`, `bonus`, `preisgarantie_bis`, `dynamischer_tarif` (ob ein Preissensor gesetzt ist), `arbeitspreis_aktuell` (aktueller Preis des Preissensors plus Aufschlag), `arbeitspreis_methode` (`verbrauchsgewichtet`, `mittelwert` oder `fest`), `arbeitspreis_mittel` (einfacher Mittelwert plus Aufschlag), `arbeitspreis_abdeckung` (Anteil der Stunden mit Verbrauch, 0 bis 1) |
 | Grundpreis | `grundpreis` | Währung/Monat | monatlicher Grundpreis | – |
 | Kosten (Bisher) | `kosten_bisher` | Währung | Verbrauch bisher × Arbeitspreis + Grundpreis × vergangene Monate | `verbrauch_bisher`, `kosten_ht_bisher`, `kosten_nt_bisher` |
 | Guthaben/Nachzahlung (Bisher) | `guthaben_bisher` | Währung | gezahlte Abschläge minus Kosten bisher, plus Einmalposten der laufenden Laufzeit. Symbol: Daumen hoch oder runter | `tendenz` (`Guthaben` oder `Nachzahlung`), `kosten_bisher` |

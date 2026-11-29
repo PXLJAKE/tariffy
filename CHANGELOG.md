@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Dynamic tariff: the unit price is now weighted by your consumption.** With a price sensor (Tibber, aWATTar, Nordpool, ...) and a consumption sensor, every hour since the contract start counts with the energy you drew in it: sum (kWh × price) ÷ sum kWh, the way a dynamic tariff is billed. Before, every hour counted the same, so moving consumption into cheap hours (battery, car, heat pump) was not visible and cost so far, forecast and recommended instalment were off. Without a consumption sensor, for dual-tariff (HT/NT) contracts, or if consumption is in the statistics for less than 80 % of the hours, the simple mean stays. New attributes on "Unit price": `arbeitspreis_methode` (`verbrauchsgewichtet`, `mittelwert`, `fest`), `arbeitspreis_mittel` (the simple mean, for comparison) and `arbeitspreis_abdeckung`. Fixed-price contracts are not changed.
+
 ## [1.33.1] - 2026-11-28
 
 This release brings together everything that was tested in the beta `1.33.1-beta.1`. **Existing contracts keep working without any change**; the sensor values and the calculation are the same.

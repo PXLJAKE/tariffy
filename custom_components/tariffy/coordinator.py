@@ -636,6 +636,97 @@ async def _get_average_price(
     return None
 
 
+# Mindestanteil der Stunden mit Preis, fuer die auch ein Verbrauch in der Statistik steht.
+# Darunter (Zaehler erst spaeter eingerichtet, lange Recorder-Luecke) waere der gewichtete
+# Preis nur fuer einen kleinen Teil des Zeitraums gueltig -> lieber der einfache Mittelwert.
+GEWICHTET_MIN_ABDECKUNG = 0.8
+
+
+def _entry_ts(entry: dict[str, Any]) -> float | None:
+    """Beginn eines Statistik-Eintrags als Unix-Zeitstempel (HA 2026+: float, aelter: datetime)."""
+    start = entry.get("start")
+    if start is None:
+        return None
+    if isinstance(start, (int, float)):
+        return float(start)
+    return start.timestamp()
+
+
+def _gewichteter_preis(
+    preise: list[dict[str, Any]], verbrauch: list[dict[str, Any]]
+) -> tuple[float, float] | None:
+    """Verbrauchsgewichteter Durchschnittspreis aus Stunden-Statistiken.
+
+    `preise` sind Eintraege mit 'mean' (Preissensor), `verbrauch` Eintraege mit 'change'
+    (Zaehler, bereits in kWh). Jede Stunde zaehlt mit dem Strom, der in ihr bezogen wurde:
+    Summe(kWh x Preis) / Summe(kWh) -- so wie ein dynamischer Tarif abgerechnet wird.
+    Gibt (Preis, Abdeckung 0..1) zurueck oder None, wenn kein Verbrauch zuzuordnen ist.
+    Negative Aenderungen (Zaehlertausch, Korrekturen) werden ignoriert."""
+    preis_je_stunde: dict[float, float] = {}
+    for entry in preise:
+        ts = _entry_ts(entry)
+        if ts is not None and entry.get("mean") is not None:
+            preis_je_stunde[ts] = float(entry["mean"])
+    if not preis_je_stunde:
+        return None
+    kosten = menge = 0.0
+    stunden = 0
+    for entry in verbrauch:
+        ts = _entry_ts(entry)
+        change = entry.get("change")
+        if ts is None or change is None or ts not in preis_je_stunde:
+            continue
+        stunden += 1
+        kwh = float(change)
+        if kwh <= 0:
+            continue
+        kosten += kwh * preis_je_stunde[ts]
+        menge += kwh
+    if menge <= 0:
+        return None
+    return kosten / menge, stunden / len(preis_je_stunde)
+
+
+async def _get_weighted_price(
+    hass: HomeAssistant,
+    price_id: str,
+    verbrauch_id: str,
+    start: datetime,
+    end: datetime,
+) -> tuple[float, float] | None:
+    """Liest Preis ('mean') und Verbrauch ('change') stundenweise aus den Long-Term
+    Statistics und bildet daraus den verbrauchsgewichteten Preis, siehe
+    _gewichteter_preis(). Eine Abfrage fuer beide Sensoren, im Executor.
+    Gibt None zurueck, wenn das nicht geht -- der Aufrufer nimmt dann den einfachen
+    Mittelwert (_get_average_price)."""
+    try:
+        from homeassistant.components.recorder import get_instance
+        from homeassistant.components.recorder.statistics import statistics_during_period
+
+        instance = get_instance(hass)
+        stats = await instance.async_add_executor_job(
+            lambda: statistics_during_period(
+                hass, start, end,
+                statistic_ids={price_id, verbrauch_id},
+                period="hour",
+                units={},
+                types={"mean", "change"},
+            )
+        )
+        faktor = await _einheit_faktor(hass, verbrauch_id)
+        verbrauch = [
+            {**entry, "change": entry["change"] * faktor}
+            for entry in stats.get(verbrauch_id, [])
+            if entry.get("change") is not None
+        ]
+        return _gewichteter_preis(stats.get(price_id, []), verbrauch)
+    except Exception as err:  # noqa: BLE001
+        _LOGGER.warning(
+            "Tariffy: gewichteter Preis für %s fehlgeschlagen: %s", price_id, err,
+        )
+    return None
+
+
 class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Hält Vertragsdaten aktuell, schaltet Tarife und erinnert an Kündigungen."""
 
@@ -1610,11 +1701,17 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         arbeitspreis_sensor = data.get(CONF_ARBEITSPREIS_SENSOR)
         arbeitspreis_aufschlag = _f(data.get(CONF_ARBEITSPREIS_AUFSCHLAG)) or 0.0
         arbeitspreis_aktuell: float | None = None
+        # Wie der dynamische Arbeitspreis zustande kam (Attribute am Arbeitspreis-Sensor):
+        # "verbrauchsgewichtet", "mittelwert" oder "fest" (noch keine Statistik -> Fallback).
+        arbeitspreis_methode: str | None = None
+        arbeitspreis_mittel: float | None = None
+        arbeitspreis_abdeckung: float | None = None
         if arbeitspreis_sensor:
             state = self.hass.states.get(arbeitspreis_sensor)
             live = _f(state.state) if state else None
             if live is not None:
                 arbeitspreis_aktuell = round(live + arbeitspreis_aufschlag, 6)
+            arbeitspreis_methode = "fest"
             if beginn is not None:
                 tz = dt_util.get_default_time_zone()
                 start_dt = datetime.combine(beginn, datetime.min.time()).replace(tzinfo=tz)
@@ -1622,7 +1719,22 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     self.hass, arbeitspreis_sensor, start_dt, dt_util.now()
                 )
                 if avg is not None:
-                    arbeitspreis = round(avg + arbeitspreis_aufschlag, 6)
+                    arbeitspreis_mittel = round(avg + arbeitspreis_aufschlag, 6)
+                    arbeitspreis = arbeitspreis_mittel
+                    arbeitspreis_methode = "mittelwert"
+                # Mit Zaehler: jede Stunde mit ihrem Verbrauch gewichten, wie auf der Rechnung.
+                # Nur beim einfachen Stromvertrag -- beim Zweizaehlertarif gewichtet Tariffy
+                # weiter unten selbst ueber die beiden Register.
+                verbrauch_id = data.get(CONF_VERBRAUCH_SENSOR)
+                if avg is not None and verbrauch_id and data.get(CONF_SPARTE) == "electricity":
+                    gewichtet = await _get_weighted_price(
+                        self.hass, arbeitspreis_sensor, verbrauch_id, start_dt, dt_util.now()
+                    )
+                    if gewichtet is not None:
+                        arbeitspreis_abdeckung = round(gewichtet[1], 3)
+                        if gewichtet[1] >= GEWICHTET_MIN_ABDECKUNG:
+                            arbeitspreis = round(gewichtet[0] + arbeitspreis_aufschlag, 6)
+                            arbeitspreis_methode = "verbrauchsgewichtet"
 
         grundpreis = _f(data.get(CONF_GRUNDPREIS))
         abschlag = _f(data.get(CONF_ABSCHLAG))
@@ -2150,6 +2262,9 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             CONF_ARBEITSPREIS_SENSOR: arbeitspreis_sensor,
             CONF_ARBEITSPREIS_AUFSCHLAG: arbeitspreis_aufschlag,
             "arbeitspreis_aktuell": arbeitspreis_aktuell,
+            "arbeitspreis_methode": arbeitspreis_methode,
+            "arbeitspreis_mittel": arbeitspreis_mittel,
+            "arbeitspreis_abdeckung": arbeitspreis_abdeckung,
             CONF_GRUNDPREIS: grundpreis,
             CONF_ABSCHLAG: abschlag,
             CONF_JAHRESVERBRAUCH: verbrauch,

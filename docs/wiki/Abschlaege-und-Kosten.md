@@ -62,7 +62,7 @@ Saldo heute   = Gezahlt bisher − Kosten bisher + Einmalposten der laufenden La
 
 - **Verbrauch bisher** kommt aus dem Zähler, siehe [Verbrauch-Messen](Verbrauch-Messen). Bei **Gas** wird er mit **Brennwert × Zustandszahl** in kWh umgerechnet, sofern beide eingetragen sind.
 - **Vergangene Monate** = Tage seit Vertragsbeginn ÷ 30,44.
-- Der **Arbeitspreis** ist der feste Preis. Bei einem **dynamischen Tarif** (Preissensor) ist es der Statistik-Mittelwert des Preissensors seit Vertragsbeginn plus Aufschlag, solange es noch keine Statistik gibt der feste Preis. Beim **Zweizählertarif** ist es der nach Verbrauch gewichtete Durchschnitt beider Preise. Beim **Wasser** gilt der Gesamtpreis aus Frischwasser und Abwasser, mit Außenzählern der gewichtete Preis.
+- Der **Arbeitspreis** ist der feste Preis. Bei einem **dynamischen Tarif** (Preissensor) ist es der Durchschnittspreis des Preissensors seit Vertragsbeginn plus Aufschlag, mit Verbrauchssensor nach dem Verbrauch jeder Stunde gewichtet, solange es noch keine Statistik gibt der feste Preis. Beim **Zweizählertarif** ist es der nach Verbrauch gewichtete Durchschnitt beider Preise. Beim **Wasser** gilt der Gesamtpreis aus Frischwasser und Abwasser, mit Außenzählern der gewichtete Preis.
 - **Einmalposten** (Bonus, Rechnung) verändern nur den Saldo, nicht die Kosten bisher. Siehe [Abschlagsverlauf-und-Einmalposten](Abschlagsverlauf-und-Einmalposten).
 - Ohne Arbeitspreis oder ohne Verbrauch gibt es weder Kosten noch Saldo.
 

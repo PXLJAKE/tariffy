@@ -7,6 +7,10 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Geändert
+
+- **Dynamischer Tarif: der Arbeitspreis wird jetzt nach Deinem Verbrauch gewichtet.** Mit Preissensor (Tibber, aWATTar, Nordpool, ...) und Verbrauchssensor zählt jede Stunde seit Vertragsbeginn mit dem Strom, den Du in ihr bezogen hast: Summe (kWh × Preis) ÷ Summe kWh, so wie ein dynamischer Tarif abgerechnet wird. Bisher zählte jede Stunde gleich, Verbrauch in günstigen Stunden (Akku, Auto, Wärmepumpe) war nicht zu sehen, und Kosten bisher, Prognose und empfohlener Abschlag lagen daneben. Ohne Verbrauchssensor, beim Zweizählertarif (HT/NT) oder wenn für weniger als 80 % der Stunden ein Verbrauch in der Statistik steht, bleibt der einfache Mittelwert. Neue Attribute am Sensor „Arbeitspreis": `arbeitspreis_methode` (`verbrauchsgewichtet`, `mittelwert`, `fest`), `arbeitspreis_mittel` (der einfache Mittelwert, zum Vergleich) und `arbeitspreis_abdeckung`. Verträge mit festem Preis ändern sich nicht.
+
 ## [1.33.1] - 2026-11-28
 
 Diese Version fasst alles zusammen, was in der Beta `1.33.1-beta.1` getestet wurde. **Bestehende Verträge funktionieren ohne jede Änderung weiter**; die Sensorwerte und die Rechnung sind dieselben.
